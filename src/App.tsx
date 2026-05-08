@@ -1,0 +1,332 @@
+
+import React from 'react';
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "./hooks/useAuth";
+import { useRealTimeUpdates } from "./hooks/useRealTimeUpdates";
+import { useOfflineDataSync } from "./hooks/useOfflineDataSync";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Index from "./pages/Index";
+import Auth from "./pages/Auth";
+import NotFound from "./pages/NotFound";
+import OfflineMode from "./pages/OfflineMode";
+import OfflineModePharmacy from "./pages/OfflineModePharmacy";
+import VerifyReport from "./pages/VerifyReport";
+
+// Dashboard main pages
+import DashboardPatient from "./pages/dashboard/DashboardPatient";
+import DashboardDoctor from "./pages/dashboard/DashboardDoctor";
+import DashboardStaff from "./pages/dashboard/DashboardStaff";
+import DashboardAdmin from "./pages/dashboard/DashboardAdmin";
+import DashboardPharmacy from "./pages/dashboard/DashboardPharmacy";
+import DashboardFinance from "./pages/dashboard/DashboardFinance";
+import DashboardOTA from "./pages/dashboard/DashboardOTA";
+import DashboardStore from "./pages/dashboard/DashboardStore";
+import DashboardLab from "./pages/dashboard/DashboardLab";
+
+// Doctor pages
+import DoctorSchedule from "./pages/dashboard/doctor/DoctorSchedule";
+import DoctorPatients from "./pages/dashboard/doctor/DoctorPatients";
+import DoctorNotes from "./pages/dashboard/doctor/DoctorNotes";
+
+// Patient pages
+import PatientAppointments from "./pages/dashboard/patient/PatientAppointments";
+import PatientRecords from "./pages/dashboard/patient/PatientRecords";
+import PatientInvoices from "./pages/dashboard/patient/PatientInvoices";
+import PatientLabs from "./pages/dashboard/patient/PatientLabs";
+
+// Staff pages
+import StaffPatients from "./pages/dashboard/staff/StaffPatients";
+import StaffAppointments from "./pages/dashboard/staff/StaffAppointments";
+import StaffInvoices from "./pages/dashboard/staff/StaffInvoices";
+import StaffLabs from "./pages/dashboard/staff/StaffLabs";
+
+// Admin pages
+import AdminDepartments from "./pages/dashboard/admin/AdminDepartments";
+import AdminStaff from "./pages/dashboard/admin/AdminStaff";
+import AdminDoctors from "./pages/dashboard/admin/AdminDoctors";
+import AdminAuditLogs from "./pages/dashboard/admin/AdminAuditLogs";
+import AdminSettings from "./pages/dashboard/admin/AdminSettings";
+import AdminRegions from "./pages/dashboard/admin/AdminRegions";
+
+// Pharmacy pages
+import PharmacyMedicines from "./pages/dashboard/pharmacy/PharmacyMedicines";
+import PharmacyInvoices from "./pages/dashboard/pharmacy/PharmacyInvoices";
+import PharmacyExpiry from "./pages/dashboard/pharmacy/PharmacyExpiry";
+import PharmacyAnalytics from "./pages/dashboard/pharmacy/PharmacyAnalytics";
+import PharmacySell from "./pages/dashboard/pharmacy/PharmacySell";
+import PharmacyStock from "./pages/dashboard/pharmacy/PharmacyStock";
+import PharmacyReturns from "./pages/dashboard/pharmacy/PharmacyReturns";
+import PharmacyLabReports from "./pages/dashboard/pharmacy/PharmacyLabReports";
+import PharmacyStickers from "./pages/dashboard/pharmacy/PharmacyStickers";
+
+// Finance routes component
+import FinanceRoutes from "./pages/dashboard/FinanceRoutes";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 30, // 30 seconds - shorter for real-time feel
+      refetchInterval: 1000 * 60, // Refetch every minute as backup
+      retry: 1,
+    },
+  },
+});
+
+// Component to initialize real-time updates only (no auto-sync in offline mode)
+const RealTimeProvider = ({ children }: { children: React.ReactNode }) => {
+  useRealTimeUpdates();
+  // Removed useOfflineDataSync to prevent automatic uploads
+  return <>{children}</>;
+};
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <AuthProvider>
+      <TooltipProvider>
+        <RealTimeProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+          <Routes>
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/offline-mode" element={<OfflineMode />} />
+            <Route path="/offline-mode-pharmacy" element={<OfflineModePharmacy />} />
+            <Route path="/verify-report/:reportNumber" element={<VerifyReport />} />
+            <Route path="/" element={
+              <ProtectedRoute>
+                <Index />
+              </ProtectedRoute>
+            } />
+
+            {/* Patient dashboard routes */}
+            <Route path="/dashboard/patient" element={
+              <ProtectedRoute allowedRoles={['patient']}>
+                <DashboardPatient />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/patient/appointments" element={
+              <ProtectedRoute allowedRoles={['patient']}>
+                <PatientAppointments />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/patient/records" element={
+              <ProtectedRoute allowedRoles={['patient']}>
+                <PatientRecords />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/patient/invoices" element={
+              <ProtectedRoute allowedRoles={['patient']}>
+                <PatientInvoices />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/patient/labs" element={
+              <ProtectedRoute allowedRoles={['patient']}>
+                <PatientLabs />
+              </ProtectedRoute>
+            } />
+
+            {/* Doctor dashboard routes */}
+            <Route path="/dashboard/doctor" element={
+              <ProtectedRoute allowedRoles={['doctor', 'admin']}>
+                <DashboardDoctor />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/doctor/schedule" element={
+              <ProtectedRoute allowedRoles={['doctor', 'admin']}>
+                <DoctorSchedule />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/doctor/patients" element={
+              <ProtectedRoute allowedRoles={['doctor', 'admin']}>
+                <DoctorPatients />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/doctor/notes" element={
+              <ProtectedRoute allowedRoles={['doctor', 'admin']}>
+                <DoctorNotes />
+              </ProtectedRoute>
+            } />
+
+            {/* Staff dashboard routes */}
+            <Route path="/dashboard/staff" element={
+              <ProtectedRoute allowedRoles={['staff', 'admin']}>
+                <DashboardStaff />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/staff/patients" element={
+              <ProtectedRoute allowedRoles={['staff', 'admin']}>
+                <StaffPatients />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/staff/appointments" element={
+              <ProtectedRoute allowedRoles={['staff', 'admin']}>
+                <StaffAppointments />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/staff/invoices" element={
+              <ProtectedRoute allowedRoles={['staff', 'admin']}>
+                <StaffInvoices />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/staff/labs" element={
+              <ProtectedRoute allowedRoles={['staff', 'admin']}>
+                <StaffLabs />
+              </ProtectedRoute>
+            } />
+
+            {/* OTA dashboard routes */}
+            <Route path="/dashboard/ota" element={
+              <ProtectedRoute allowedRoles={['ota', 'nursing', 'admin']}>
+                <DashboardOTA />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/ota/*" element={
+              <ProtectedRoute allowedRoles={['ota', 'nursing', 'admin']}>
+                <DashboardOTA />
+              </ProtectedRoute>
+            } />
+
+            {/* Admin dashboard routes */}
+            <Route path="/dashboard/admin" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <DashboardAdmin />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/admin/departments" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminDepartments />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/admin/staff" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminStaff />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/admin/doctors" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminDoctors />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/admin/audit-logs" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminAuditLogs />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/admin/settings" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminSettings />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/admin/regions" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminRegions />
+              </ProtectedRoute>
+            } />
+
+            {/* Pharmacy dashboard routes */}
+            <Route path="/dashboard/pharmacy" element={
+              <ProtectedRoute allowedRoles={['head_pharmacist', 'assistant_pharmacist', 'salesman_pharmacist', 'admin']}>
+                <DashboardPharmacy />
+              </ProtectedRoute>
+            } />
+            {/* Legacy redirects for pharmacist roles */}
+            <Route path="/dashboard/head_pharmacist" element={<Navigate to="/dashboard/pharmacy" replace />} />
+            <Route path="/dashboard/assistant_pharmacist" element={<Navigate to="/dashboard/pharmacy" replace />} />
+            <Route path="/dashboard/salesman_pharmacist" element={<Navigate to="/dashboard/pharmacy" replace />} />
+            
+            {/* Nursing role redirect to OTA dashboard */}
+            <Route path="/dashboard/nursing" element={<Navigate to="/dashboard/ota" replace />} />
+            <Route path="/dashboard/pharmacy/medicines" element={
+              <ProtectedRoute allowedRoles={['head_pharmacist', 'assistant_pharmacist', 'admin']}>
+                <PharmacyMedicines />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/pharmacy/invoices" element={
+              <ProtectedRoute allowedRoles={['head_pharmacist', 'assistant_pharmacist', 'admin']}>
+                <PharmacyInvoices />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/pharmacy/expiry" element={
+              <ProtectedRoute allowedRoles={['head_pharmacist', 'assistant_pharmacist', 'admin']}>
+                <PharmacyExpiry />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/pharmacy/analytics" element={
+              <ProtectedRoute allowedRoles={['head_pharmacist', 'assistant_pharmacist', 'admin']}>
+                <PharmacyAnalytics />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/pharmacy/sell" element={
+              <ProtectedRoute allowedRoles={['head_pharmacist', 'assistant_pharmacist', 'salesman_pharmacist', 'admin']}>
+                <PharmacySell />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/pharmacy/stock" element={
+              <ProtectedRoute allowedRoles={['head_pharmacist', 'assistant_pharmacist', 'admin']}>
+                <PharmacyStock />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/pharmacy/returns" element={
+              <ProtectedRoute allowedRoles={['head_pharmacist', 'assistant_pharmacist', 'admin']}>
+                <PharmacyReturns />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/pharmacy/lab-reports" element={
+              <ProtectedRoute allowedRoles={['head_pharmacist', 'assistant_pharmacist', 'admin']}>
+                <PharmacyLabReports />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/pharmacy/stickers" element={
+              <ProtectedRoute allowedRoles={['head_pharmacist', 'assistant_pharmacist', 'admin']}>
+                <PharmacyStickers />
+              </ProtectedRoute>
+            } />
+
+            {/* Finance dashboard routes - All wrapped in FinanceLayout */}
+            <Route path="/dashboard/finance/*" element={
+              <ProtectedRoute allowedRoles={['finance', 'admin']}>
+                <FinanceRoutes />
+              </ProtectedRoute>
+            } />
+
+            {/* Inventory Manager redirect to store */}
+            <Route path="/dashboard/inventory_manager" element={<Navigate to="/dashboard/store" replace />} />
+            <Route path="/dashboard/inventory_manager/*" element={<Navigate to="/dashboard/store" replace />} />
+
+            {/* Store & Inventory Manager dashboard */}
+            <Route path="/dashboard/store" element={
+              <ProtectedRoute allowedRoles={['store', 'inventory_manager', 'admin']}>
+                <DashboardStore />
+              </ProtectedRoute>
+            } />
+            <Route path="/dashboard/store/*" element={
+              <ProtectedRoute allowedRoles={['store', 'inventory_manager', 'admin']}>
+                <DashboardStore />
+              </ProtectedRoute>
+            } />
+
+            {/* Lab dashboard routes */}
+            <Route path="/dashboard/lab" element={
+              <ProtectedRoute allowedRoles={['lab', 'admin']}>
+                <DashboardLab />
+              </ProtectedRoute>
+            } />
+            
+            {/* Redirect for unknown dashboard routes */}
+            <Route path="/dashboard" element={<Navigate to="/" replace />} />
+
+            {/* Catch-all route */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+          </BrowserRouter>
+        </RealTimeProvider>
+      </TooltipProvider>
+    </AuthProvider>
+  </QueryClientProvider>
+);
+
+export default App;
